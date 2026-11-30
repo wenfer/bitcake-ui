@@ -50,7 +50,7 @@
             {{ formatDate(row.createdAt) }}
           </template>
         </el-table-column>
-        <el-table-column :label="t('speedStrategy.operation')" width="220" fixed="right">
+        <el-table-column :label="t('speedStrategy.operation')" width="220" :fixed="isMobile ? undefined : 'right'">
           <template #default="{ row }">
             <el-button
               type="primary"
@@ -549,7 +549,16 @@ onMounted(() => {
   .actions-group {
     width: 100%;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  }
+
+  .actions-group :deep(.el-button) {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .actions-group :deep(.el-button + .el-button) {
+    margin-left: 0;
   }
 }
 </style>

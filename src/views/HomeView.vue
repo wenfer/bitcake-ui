@@ -5,8 +5,16 @@
       <el-button type="primary" :icon="Plus" @click="showAddDialog = true">
         {{ t('common.add') }}
       </el-button>
-      <el-button :icon="Refresh" @click="handleManualRefresh">
-        {{ isMobile ? '' : t('common.refresh') }}
+      <el-button
+        v-if="isMobile"
+        class="view-toggle"
+        :icon="Refresh"
+        :title="t('common.refresh')"
+        :aria-label="t('common.refresh')"
+        @click="handleManualRefresh"
+      />
+      <el-button v-else :icon="Refresh" @click="handleManualRefresh">
+        {{ t('common.refresh') }}
       </el-button>
       <template v-if="!isMobile">
         <el-button-group class="action-btn-group">
@@ -60,64 +68,61 @@
           </template>
         </el-dropdown>
       </template>
-      <template v-else>
-        <el-dropdown trigger="click" @command="handleActionCommand">
-          <el-button :icon="Operation" :title="t('common.operation')" />
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item command="start" :disabled="!hasSelection">
-                {{ t('common.start') }}
-              </el-dropdown-item>
-              <el-dropdown-item command="stop" :disabled="!hasSelection">
-                {{ t('common.pause') }}
-              </el-dropdown-item>
-              <el-dropdown-item command="reannounce" :disabled="!hasSelection">
-                {{ t('torrent.reannounce') }}
-              </el-dropdown-item>
-              <el-dropdown-item command="remove" :disabled="!hasSelection">
-                {{ t('common.delete') }}
-              </el-dropdown-item>
-              <el-dropdown-item command="limit">{{ t('torrent.limit') }}</el-dropdown-item>
-              <el-dropdown-item command="labels" :disabled="!hasSelection">
-                {{ t('torrent.batchLabels') }}
-              </el-dropdown-item>
-              <el-dropdown-item command="replaceTracker">
-                {{ t('torrent.replaceTracker') }}
-              </el-dropdown-item>
-              <el-dropdown-item command="columnVisibility">
-                {{ t('torrent.columnSettings') }}
-              </el-dropdown-item>
-              <el-dropdown-item
-                v-if="notificationState.supported"
-                command="toggleNotifications"
-              >
-                {{ notificationState.enabled ? t('notification.disableNotifications') : t('notification.enableNotifications') }}
-              </el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
-        <el-button
-          class="view-toggle"
-          :icon="Filter"
-          :title="showMobileFilters ? t('torrent.collapseFilter') : t('torrent.expandFilter')"
-          @click="toggleMobileFilters"
-        />
-        <el-button
-          class="view-toggle"
-          :icon="isCardView ? List : Grid"
-          :title="isCardView ? t('home.tableView') : t('home.cardView')"
-          @click="toggleViewMode"
-        />
-      </template>
+      <el-dropdown v-else trigger="click" @command="handleActionCommand">
+        <el-button :icon="Operation">{{ t('common.operation') }}</el-button>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item command="start" :disabled="!hasSelection">
+              {{ t('common.start') }}
+            </el-dropdown-item>
+            <el-dropdown-item command="stop" :disabled="!hasSelection">
+              {{ t('common.pause') }}
+            </el-dropdown-item>
+            <el-dropdown-item command="reannounce" :disabled="!hasSelection">
+              {{ t('torrent.reannounce') }}
+            </el-dropdown-item>
+            <el-dropdown-item command="remove" :disabled="!hasSelection">
+              {{ t('common.delete') }}
+            </el-dropdown-item>
+            <el-dropdown-item command="limit">{{ t('torrent.limit') }}</el-dropdown-item>
+            <el-dropdown-item command="labels" :disabled="!hasSelection">
+              {{ t('torrent.batchLabels') }}
+            </el-dropdown-item>
+            <el-dropdown-item command="replaceTracker">
+              {{ t('torrent.replaceTracker') }}
+            </el-dropdown-item>
+            <el-dropdown-item command="columnVisibility">
+              {{ t('torrent.columnSettings') }}
+            </el-dropdown-item>
+            <el-dropdown-item
+              v-if="notificationState.supported"
+              command="toggleNotifications"
+            >
+              {{ notificationState.enabled ? t('notification.disableNotifications') : t('notification.enableNotifications') }}
+            </el-dropdown-item>
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
     </div>
-    <div v-if="!isMobile" class="toolbar-right">
-      <span v-if="hasSelection" class="selection-badge">
+    <div class="toolbar-right">
+      <span v-if="!isMobile && hasSelection" class="selection-badge">
         {{ t('home.selectedCount', { count: selectedIds.length }) }}
       </span>
+      <el-button
+        v-if="isMobile"
+        class="view-toggle"
+        :type="showMobileFilters ? 'primary' : 'default'"
+        :plain="showMobileFilters"
+        :icon="Filter"
+        :title="showMobileFilters ? t('torrent.collapseFilter') : t('torrent.expandFilter')"
+        :aria-label="showMobileFilters ? t('torrent.collapseFilter') : t('torrent.expandFilter')"
+        @click="toggleMobileFilters"
+      />
       <el-button
         class="view-toggle"
         :icon="isCardView ? List : Grid"
         :title="isCardView ? t('home.tableView') : t('home.cardView')"
+        :aria-label="isCardView ? t('home.tableView') : t('home.cardView')"
         @click="toggleViewMode"
       />
     </div>
@@ -1879,9 +1884,11 @@ const isCompactTable = useMediaQuery("(max-width: 1100px)");
 const showMobileFilters = ref(!isMobile.value);
 
 // 2.0：视图模式（表格 / 卡片），移动端默认卡片，可手动切换
+const userPickedViewMode = ref(false);
 const preferredViewMode = ref<"table" | "card">(isMobile.value ? "card" : "table");
 const isCardView = computed(() => preferredViewMode.value === "card");
 const toggleViewMode = () => {
+  userPickedViewMode.value = true;
   preferredViewMode.value = preferredViewMode.value === "card" ? "table" : "card";
 };
 
@@ -2429,6 +2436,9 @@ const handleGlobalScroll = () => {
 
 watch(isMobile, (mobile) => {
   showMobileFilters.value = !mobile;
+  if (!userPickedViewMode.value) {
+    preferredViewMode.value = mobile ? "card" : "table";
+  }
 });
 
 watch(showLocationDialog, (visible) => {

@@ -15,7 +15,13 @@
       <h3 class="torrent-card__name" :title="name" @click="emit('open')">
         {{ name }}
       </h3>
-      <el-tag size="small" :type="tagType" effect="light" class="torrent-card__status">
+      <el-tag
+        size="small"
+        :type="tagType"
+        effect="light"
+        disable-transitions
+        class="torrent-card__status"
+      >
         {{ statusText }}
       </el-tag>
       <el-tag
@@ -23,6 +29,7 @@
         size="small"
         type="warning"
         effect="light"
+        disable-transitions
         class="torrent-card__moving"
       >
         {{ movingText || "…" }}

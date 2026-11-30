@@ -29,6 +29,11 @@
   flex-wrap: wrap;
 }
 
+.actions-group :deep(.el-button + .el-button),
+.toolbar-right :deep(.el-button + .el-button) {
+  margin-left: 0;
+}
+
 .action-btn-group {
   display: inline-flex;
 }
@@ -37,6 +42,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  flex: 0 0 auto;
   margin-left: auto;
 }
 
@@ -204,54 +210,6 @@
 }
 
 /* ==========================================================================
-   小屏细化
-   ========================================================================== */
-@media (max-width: 768px) {
-  .toolbar {
-    gap: 8px;
-  }
-
-  /* 移动端工具栏：主按钮占剩余宽度，其余收成等宽方形图标按钮，保持一行 */
-  .actions-group {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 6px;
-    width: 100%;
-    min-width: 0;
-  }
-
-  .actions-group > :deep(.el-button:first-child) {
-    flex: 1 1 auto;
-    min-width: 0;
-    justify-content: center;
-  }
-
-  .actions-group > :deep(.el-button:not(:first-child)),
-  .actions-group > :deep(.el-dropdown),
-  .actions-group > :deep(.el-dropdown .el-button) {
-    flex: 0 0 auto;
-    width: 36px;
-    min-width: 36px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .actions-group > :deep(.el-dropdown) {
-    display: inline-flex;
-    align-items: center;
-  }
-
-  /* Element Plus 相邻按钮的默认外边距会和 flex gap 叠加 */
-  .actions-group :deep(.el-button) {
-    margin-left: 0;
-  }
-
-  .filter-toggle {
-    width: 36px;
-  }
-}
-
-/* ==========================================================================
    以下为既有组件样式（对话框 / 表格 / 右键菜单等）
    ========================================================================== */
 
@@ -271,11 +229,6 @@
   margin-bottom: 0;
 }
 
-.filter-toggle {
-  align-self: flex-start;
-  flex: 0 0 auto;
-}
-
 .filter-select :deep(.el-select-dropdown) {
   max-height: 300px;
 }
@@ -286,6 +239,8 @@
 
 .filter-submenu.is-mobile {
   width: 100%;
+  flex-direction: column;
+  align-items: stretch;
 }
 
 .filter-submenu.is-mobile .filter-controls {
@@ -692,6 +647,11 @@
     gap: 10px;
   }
 
+  .toolbar,
+  .actions-group,
+  .toolbar-right {
+    gap: 8px;
+  }
   .pagination :deep(.el-pagination) {
     column-gap: 4px;
   }

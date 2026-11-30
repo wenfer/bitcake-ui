@@ -187,6 +187,7 @@ import type { Torrent } from '@/types/transmission'
 import { TorrentStatusEnum, type TorrentTrackerStat } from '@/types/torrent'
 import { useSystemStatusStore } from '@/stores/systemStatus'
 import { useThemeStore } from '@/stores/theme'
+import { useMediaQuery } from '@/utils/useMediaQuery'
 import { getTrackerDisplayName } from '@/utils/torrent'
 import { formatBytes, formatSpeed } from '@/utils/format'
 
@@ -209,6 +210,7 @@ const systemStatusStore = useSystemStatusStore()
 const { sessionStats, sessionConfig, freeSpaceBytes, lastUpdated } =
   storeToRefs(systemStatusStore)
 const { currentTheme, currentMode } = storeToRefs(useThemeStore())
+const isMobile = useMediaQuery('(max-width: 768px)')
 const speedHistory = ref<SpeedPoint[]>([])
 
 /**
@@ -381,6 +383,7 @@ const topTorrents = computed(() =>
 
 const speedChartOptions = computed(() => {
   const g = glassChart.value
+  const mobile = isMobile.value
   const downloadColor = g?.palette[0] ?? '#007AFF'
   const uploadColor = g?.palette[1] ?? '#FF9500'
   return {
@@ -402,12 +405,14 @@ const speedChartOptions = computed(() => {
       ...glassTooltip(g),
     },
     legend: {
+      top: 0,
       data: [t('stats.downloadSpeed'), t('stats.uploadSpeed')],
       ...(g ? { icon: 'roundRect', textStyle: { color: g.axisLabel } } : {}),
     },
     grid: {
-      left: 30,
-      right: 10,
+      top: 36,
+      left: mobile ? 8 : 30,
+      right: mobile ? 20 : 16,
       bottom: 10,
       containLabel: true,
     },
@@ -415,9 +420,11 @@ const speedChartOptions = computed(() => {
       type: 'category',
       boundaryGap: false,
       data: speedHistory.value.map((point) => point.time),
-      ...(g
-        ? { axisLine: { lineStyle: { color: g.gridLine } }, axisLabel: { color: g.axisLabel } }
-        : {}),
+      axisLabel: {
+        hideOverlap: true,
+        ...(g ? { color: g.axisLabel } : {}),
+      },
+      ...(g ? { axisLine: { lineStyle: { color: g.gridLine } } } : {}),
     },
     yAxis: {
       type: 'value',
@@ -450,6 +457,8 @@ const speedChartOptions = computed(() => {
 
 const topTorrentChartOptions = computed(() => {
   const g = glassChart.value
+  const mobile = isMobile.value
+  const maxLabelLen = mobile ? 12 : 16
   return {
     backgroundColor: 'transparent',
     ...(g ? { color: g.palette } : {}),
@@ -469,18 +478,22 @@ const topTorrentChartOptions = computed(() => {
       ...glassTooltip(g),
     },
     legend: {
+      top: 0,
       data: [t('stats.cumulativeDownload'), t('stats.cumulativeUpload')],
       ...(g ? { icon: 'roundRect', textStyle: { color: g.axisLabel } } : {}),
     },
     grid: {
+      top: 36,
       left: 0,
       right: 20,
-      bottom: 0,
+      bottom: 8,
       containLabel: true,
     },
     xAxis: {
       type: 'value',
+      splitNumber: mobile ? 3 : 5,
       axisLabel: {
+        hideOverlap: true,
         formatter: (value: number) => formatBytes(value),
         ...(g ? { color: g.axisLabel } : {}),
       },
@@ -490,7 +503,8 @@ const topTorrentChartOptions = computed(() => {
       type: 'category',
       data: topTorrents.value.map((item) => item.name),
       axisLabel: {
-        formatter: (value: string) => (value.length > 16 ? `${value.slice(0, 16)}…` : value),
+        formatter: (value: string) =>
+          value.length > maxLabelLen ? `${value.slice(0, maxLabelLen)}…` : value,
         ...(g ? { color: g.axisLabel } : {}),
       },
       ...(g ? { axisLine: { lineStyle: { color: g.gridLine } } } : {}),
@@ -522,6 +536,7 @@ const topTorrentChartOptions = computed(() => {
 
 const trackerShareChartOptions = computed(() => {
   const g = glassChart.value
+  const mobile = isMobile.value
   return {
     backgroundColor: 'transparent',
     ...(g ? { color: g.palette } : {}),
@@ -538,7 +553,7 @@ const trackerShareChartOptions = computed(() => {
       {
         name: t('stats.trackerUploadShare'),
         type: 'pie',
-        radius: ['40%', '70%'],
+        radius: mobile ? ['34%', '58%'] : ['40%', '70%'],
         data: trackerShareData.value,
         // glass：扇区之间不描白边
         ...(g ? { itemStyle: { borderColor: 'transparent', borderWidth: 2 } } : {}),
@@ -548,6 +563,8 @@ const trackerShareChartOptions = computed(() => {
         },
         labelLine: {
           show: true,
+          length: mobile ? 8 : 15,
+          length2: mobile ? 6 : 12,
           ...(g ? { lineStyle: { color: g.gridLine } } : {}),
         },
       },

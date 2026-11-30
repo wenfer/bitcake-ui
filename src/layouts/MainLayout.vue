@@ -863,11 +863,12 @@ const handleLogout = async () => {
   content: "";
   position: absolute;
   top: 0;
+  left: 50%;
+  transform: translateX(-50%);
   width: 26px;
   height: 3px;
   border-radius: 0 0 3px 3px;
   background: var(--bc-accent);
-  transform: translateY(-7px);
 }
 
 .tabbar__item span {

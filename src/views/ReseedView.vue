@@ -13,7 +13,6 @@
           :prefix-icon="Search"
           clearable
           class="search-input"
-          style="width: 300px"
         />
       </div>
     </div>
@@ -133,7 +132,7 @@
       <el-table-column
         :label="t('reseed.col.actions')"
         width="150"
-        fixed="right"
+        :fixed="isMobile ? undefined : 'right'"
       >
         <template #default="{ row }">
           <el-button
@@ -382,6 +381,7 @@ import { Refresh, Search } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { useSystemStatusStore } from '@/stores/systemStatus'
+import { useMediaQuery } from '@/utils/useMediaQuery'
 import { getTrackerSitesForWorker } from '@/utils/torrent'
 import { getTorrentStatusText } from '@/utils/torrentStatus'
 import { formatBytes, formatSpeed } from '@/utils/format'
@@ -412,6 +412,7 @@ function debounce<T extends (...args: any[]) => any>(fn: T, delay: number) {
 }
 
 const systemStatusStore = useSystemStatusStore()
+const isMobile = useMediaQuery('(max-width: 768px)')
 const searchKeyword = ref('')
 const debouncedSearchKeyword = ref('')
 const filterMode = ref<'all' | 'reseed'>('all')
@@ -707,6 +708,14 @@ onUnmounted(() => {
   flex-wrap: wrap;
 }
 
+.toolbar .actions-group :deep(.el-button + .el-button) {
+  margin-left: 0;
+}
+
+.search-input {
+  width: 300px;
+}
+
 .pagination-container {
   display: flex;
   justify-content: center;
@@ -740,6 +749,11 @@ onUnmounted(() => {
 }
 
 @media (max-width: 768px) {
+  .toolbar .actions-group,
+  .search-input {
+    width: 100%;
+  }
+
   .pagination-container {
     justify-content: flex-end;
   }

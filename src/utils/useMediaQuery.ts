@@ -1,10 +1,17 @@
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 
+const readMatches = (query: string): boolean => {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false
+  }
+  return window.matchMedia(query).matches
+}
+
 /**
  * Lightweight composable to reactively listen to a media query.
  */
 export const useMediaQuery = (query: string) => {
-  const matches = ref(false)
+  const matches = ref(readMatches(query))
   let mediaQuery: MediaQueryList | null = null
   let listener: ((event: MediaQueryListEvent) => void) | null = null
 

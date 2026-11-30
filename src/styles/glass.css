@@ -865,6 +865,17 @@
   color: var(--bc-text-muted);
 }
 
+/* 普通表格固定列：使用预合成实色避免横向滚动透底重叠 */
+:root[data-bc-theme="glass"] .el-table td.el-table-fixed-column--left,
+:root[data-bc-theme="glass"] .el-table td.el-table-fixed-column--right {
+  background-color: var(--bc-glass-card-solid);
+}
+
+:root[data-bc-theme="glass"] .el-table th.el-table-fixed-column--left,
+:root[data-bc-theme="glass"] .el-table th.el-table-fixed-column--right {
+  background-color: var(--bc-glass-bar-solid);
+}
+
 /* 空状态插画：项目全部用 EP 内置插画（无自定义 image），SVG 的 10 个填充色全由 --el-empty-fill-color-* 驱动，
    深色下把这条「白 → 浅灰」色阶重映射为「深灰」色阶，比 opacity / invert 更自然，且不会把说明文字一起压暗 */
 :root[data-bc-theme="glass"][data-bc-mode="dark"] .el-empty {
