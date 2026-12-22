@@ -252,6 +252,25 @@ echo "备份位于: $BACKUP_DIR"
 
 ## 配置说明
 
+### 顶栏主页按钮
+
+在反向代理等场景下，可在与 `index.html` 同级的目录放置 `config.json`（qBittorrent 替代 WebUI 目录为 `public/config.json` 或解压后与 `index.html` 同级），在顶栏显示返回主页按钮：
+
+```json
+{
+  "HOME_URL": "/"
+}
+```
+
+- 支持同源路径（如 `/`、`/dashboard`）或 `http://`、`https://` 地址（字段名兼容 `homeUrl`）。
+- 未放置该文件或地址无效时，不显示该按钮。
+- 使用 Docker 部署时，可只读挂载单个配置文件：
+
+```yaml
+volumes:
+  - /path/to/config.json:/usr/share/transmission/public_html/config.json:ro
+```
+
 ### Tracker 站点映射
 
 BitCake 在 `public` 目录下包含 `trackerSites.json` 文件，用于将 Tracker URL 映射到站点名称。这使得在统计和列表中更容易通过站点名称识别种子。

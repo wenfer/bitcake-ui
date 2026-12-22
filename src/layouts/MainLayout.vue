@@ -17,6 +17,16 @@
         </div>
 
         <div class="app-header__right">
+          <a
+            v-if="homeUrl"
+            class="icon-button"
+            :href="homeUrl"
+            :rel="homeLinkRel"
+            :title="t('header.home')"
+            :aria-label="t('header.home')"
+          >
+            <el-icon :size="18"><House /></el-icon>
+          </a>
           <el-dropdown trigger="click" @command="handleThemeChange">
             <button
               class="icon-button"
@@ -247,6 +257,7 @@ import {
   Timer,
   Brush,
   Close,
+  House,
 } from "@element-plus/icons-vue";
 import { ElMessageBox } from "element-plus";
 import { useSystemStatusStore } from "@/stores/systemStatus";
@@ -256,6 +267,7 @@ import { useFilterStore, type StatusFilter, statusToUrl } from "@/stores/filter"
 import { useThemeStore, type ThemeType } from "@/stores/theme";
 import { useLocaleStore } from "@/stores/locale";
 import { useMediaQuery } from "@/utils/useMediaQuery";
+import { loadAppConfig } from "@/utils/appConfig";
 import { formatBytes } from "@/utils/format";
 import SidebarStatus, { type StatusMetric } from "./components/SidebarStatus.vue";
 import { torrentBackendName, isTransmission } from "@/config/torrentClient";
@@ -283,6 +295,17 @@ const { refreshInterval } = storeToRefs(preferencesStore);
 const { statusFilter } = storeToRefs(filterStore);
 const isMobile = useMediaQuery("(max-width: 768px)");
 const isMenuOpen = ref(false);
+const homeUrl = ref<string | null>(null);
+const homeLinkRel = computed(() => {
+  if (!homeUrl.value) return undefined;
+  try {
+    const parsed = new URL(homeUrl.value, window.location.origin);
+    return parsed.origin !== window.location.origin ? "noopener noreferrer" : undefined;
+  } catch {
+    return undefined;
+  }
+});
+let isUnmounted = false;
 const activeMenuItem = ref("/");
 
 const statusTextMap = computed(() => buildTorrentStatusTextMap(t));
@@ -531,12 +554,18 @@ onMounted(() => {
   systemStatusStore.start();
   updateActiveMenuItem();
   themeStore.loadTheme();
+  void loadAppConfig().then((config) => {
+    if (!isUnmounted) {
+      homeUrl.value = config.homeUrl;
+    }
+  });
   nowTimer = setInterval(() => {
     now.value = Date.now();
   }, NOW_TICK_MS);
 });
 
 onBeforeUnmount(() => {
+  isUnmounted = true;
   systemStatusStore.stop();
   if (nowTimer) {
     clearInterval(nowTimer);
@@ -643,6 +672,7 @@ const handleLogout = async () => {
   border: 1px solid var(--bc-border);
   background: var(--bc-surface-muted);
   color: var(--bc-text-muted);
+  text-decoration: none;
   display: inline-grid;
   place-items: center;
   cursor: pointer;

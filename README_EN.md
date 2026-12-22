@@ -90,6 +90,25 @@ environment:
 
 ## Configuration
 
+### Top Bar Home Button
+
+When deploying behind a reverse proxy, place a `config.json` file alongside `index.html` (for qBittorrent alternative WebUI, alongside its extracted `index.html` or in `public/config.json`) to show a Home button in the top bar:
+
+```json
+{
+  "HOME_URL": "/"
+}
+```
+
+- Supports same-origin paths (such as `/` or `/dashboard`) or `http://` and `https://` URLs (`homeUrl` is also accepted).
+- The button stays hidden when the file is absent or the value is invalid.
+- With Docker, you can mount the file read-only:
+
+```yaml
+volumes:
+  - /path/to/config.json:/usr/share/transmission/public_html/config.json:ro
+```
+
 ### Tracker Sites Mapping
 
 BitCake includes a `trackerSites.json` file in the `public` directory that maps tracker URLs to site names. This makes it easier to identify torrents by site name in statistics and lists.

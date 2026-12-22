@@ -46,6 +46,7 @@ export default {
     navigationMenu: 'Navigation',
   },
   header: {
+    home: 'Home',
     switchTheme: 'Switch Theme',
     switchLanguage: 'Switch Language',
     logout: 'Logout',

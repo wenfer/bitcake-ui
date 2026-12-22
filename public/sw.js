@@ -49,6 +49,11 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
+  // 运行时配置文件不走 SW 缓存，确保修改后立即生效
+  if (url.origin === self.location.origin && url.pathname.endsWith('/config.json')) {
+    return;
+  }
+
   // API 请求使用网络优先策略
   if (url.pathname.includes('/transmission/rpc') || url.pathname.includes('/api/v2')) {
     event.respondWith(

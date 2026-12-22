@@ -140,6 +140,7 @@ find_transmission_web_dir() {
 # 主函数
 main() {
     local install_dir=""
+    local backup_name=""
     local latest_version=""
     local temp_file=""
     
@@ -172,7 +173,7 @@ main() {
     if [ -d "$install_dir" ]; then
         if [ "$(ls -A "$install_dir" 2>/dev/null)" ]; then
             # 目录非空，重命名
-            local backup_name="${install_dir}.backup.$(date +%Y%m%d_%H%M%S)"
+            backup_name="${install_dir}.backup.$(date +%Y%m%d_%H%M%S)"
             print_info "目录非空，重命名为: ${backup_name}"
             mv "$install_dir" "$backup_name"
         else
@@ -210,6 +211,10 @@ main() {
     # 部署
     print_info "部署 BitCake..."
     unzip -q "$temp_file" -d "$install_dir"
+    if [[ -n "$backup_name" && -f "${backup_name}/config.json" ]]; then
+        cp "${backup_name}/config.json" "${install_dir}/config.json"
+        print_info "已保留现有 config.json"
+    fi
     chmod -R 755 "$install_dir"
     
     # 清理临时文件

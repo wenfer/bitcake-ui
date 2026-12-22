@@ -225,6 +225,19 @@ main() {
     
     # 部署
     deploy_bitcake "$temp_file" "$install_dir"
+
+    if [[ -n "$backup_dir" ]]; then
+        if [[ -f "${backup_dir}/config.json" ]]; then
+            cp "${backup_dir}/config.json" "${install_dir}/config.json"
+            chmod 644 "${install_dir}/config.json"
+            print_info "已保留现有 config.json"
+        fi
+        if [[ -f "${backup_dir}/public/config.json" && -d "${install_dir}/public" ]]; then
+            cp "${backup_dir}/public/config.json" "${install_dir}/public/config.json"
+            chmod 644 "${install_dir}/public/config.json"
+            print_info "已保留现有 public/config.json"
+        fi
+    fi
     
     # 清理临时文件
     rm -f "$temp_file"

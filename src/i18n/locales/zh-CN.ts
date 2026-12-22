@@ -46,6 +46,7 @@ export default {
     navigationMenu: '导航菜单',
   },
   header: {
+    home: '返回主页',
     switchTheme: '切换主题',
     switchLanguage: '切换语言',
     logout: '退出登录',
